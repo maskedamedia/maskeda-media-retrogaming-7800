@@ -1,0 +1,10 @@
+only_rules:
+  - capture_variable
+  - discarded_notification_center_observer
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - unhandled_throwing_task
+  - unowned_variable_capture
+  - weak_delegate
