@@ -64,6 +64,7 @@ if [[ "$BUILD_CONFIG" == release ]]; then
   xcrun strip -S "${MACOS_DIR}/${EXECUTABLE_NAME}"
 fi
 codesign --force --sign - "${APP_DIR}"
+"${MACOS_DIR}/${EXECUTABLE_NAME}" --check-window
 
 cp "${ROOT_DIR}/LICENSE.txt" "${ROOT_DIR}/ThirdPartyNotices.txt" "$stage/"
 (

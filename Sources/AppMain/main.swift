@@ -4,7 +4,25 @@ import Foundation
 
 do {
   let arguments = Array(CommandLine.arguments.dropFirst())
-  if arguments.first == "--check-rom" {
+  if arguments == ["--check-window"] {
+    // Exercise AppKit layout without reopening a game or touching the user's library.
+    UserDefaults.standard.setVolatileDomain(
+      ["romDirectoryPath": "/dev/null", "selectedROMPath": ""],
+      forName: UserDefaults.argumentDomain)
+    NSApplication.shared.setActivationPolicy(.accessory)
+    let controller = WindowController(romURL: nil)
+    guard let window = controller.window,
+      let game = window.contentViewController as? Retro7800ViewController
+    else { throw CocoaError(.coderInvalidValue) }
+    for size in [window.minSize, NSSize(width: 980, height: 720)] {
+      window.setContentSize(size)
+      game.view.layoutSubtreeIfNeeded()
+      guard game.view.bounds.width > 0, !game.isPlaying else {
+        throw CocoaError(.coderInvalidValue)
+      }
+    }
+    print("Library window layout passed")
+  } else if arguments.first == "--check-rom" {
     guard arguments.count == 2 || arguments.count == 3 else { throw Playback.Failure.invalidImage }
     try Playback.open(URL(fileURLWithPath: arguments[1]))
     defer { Playback.close() }
@@ -23,7 +41,10 @@ do {
     if arguments.count == 3 {
       try writeFrameDump(last.video, to: URL(fileURLWithPath: arguments[2]))
     }
-    print("fps=\(last.fps) changes=\(changes) audioFrames=\(sound) rate=\(last.sampleRate)")
+    let status = changes > 0 ? "moving" : Playback.notice?.rawValue ?? "static"
+    print(
+      "status=\(status) fps=\(last.fps) changes=\(changes) audioFrames=\(sound) rate=\(last.sampleRate)"
+    )
   } else if let options = try CLIArgumentsParser.parseHeadless(arguments) {
     try runHeadless(options: options)
   } else {

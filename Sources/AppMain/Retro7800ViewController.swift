@@ -8,6 +8,7 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
   private var initialURL: URL?
   private var showsLibrary = true
   private var paused = false
+  private(set) var fastForward = false
   private var sawPicture = false
   private let warningLabel = NSTextField(
     labelWithString:
@@ -70,9 +71,13 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
     }
     warningLabel.translatesAutoresizingMaskIntoConstraints = false
     warningLabel.textColor = .white
+    warningLabel.maximumNumberOfLines = 0
+    warningLabel.lineBreakMode = .byWordWrapping
+    warningLabel.alignment = .center
     warningLabel.isHidden = true
     view.addSubview(warningLabel)
     NSLayoutConstraint.activate([
+      warningLabel.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -40),
       warningLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
       warningLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
     ])
@@ -231,6 +236,9 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
       held.removeAll()
       paused = false
       sawPicture = false
+      warningLabel.stringValue =
+        Playback.notice?.message
+        ?? "No picture yet. Press Esc to choose another cartridge or dump."
       var resumeError: String?
       if options.resume && hasSave(automatic: true) {
         do { try restore(automatic: true) } catch { resumeError = error.localizedDescription }
@@ -263,13 +271,7 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
   }
 
   private func readControls(_ port: Int, pads: [GCExtendedGamepad]) -> RuntimeInputState {
-    let base = port * 6
-    func pressed(_ i: Int) -> Bool { held.contains { options.action($0) == i } }
-    var controls = RuntimeInputState(
-      up: pressed(base), down: pressed(base + 1),
-      left: pressed(base + 2), right: pressed(base + 3), button1: pressed(base + 4),
-      button2: pressed(base + 5),
-      start1: port == 0 && (pressed(12) || resetFrames > 0), start2: port == 0 && pressed(13))
+    var controls = options.keyboard.input(held: held, port: port, reset: resetFrames > 0)
     let index = options.swapPads ? 1 - port : port
     if pads.indices.contains(index) {
       let pad = pads[index]
@@ -328,7 +330,7 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
           }
           warningLabel.isHidden = sawPicture || frame.video.frameNumber < 360
         }
-        audioOutput.enqueue(frame)
+        if !fastForward { audioOutput.enqueue(frame) }
         nextFrame += interval
         if nextFrame > now { renderer.display(frame: frame.video) }
       }
@@ -341,6 +343,7 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
   func finishSession() {
     guard currentURL != nil else { return }
     if options.autoSave { save(automatic: true) }
+    fastForward = false
     currentURL = nil
     timer?.invalidate()
     timer = nil
@@ -404,7 +407,7 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
   private func updateInput(for event: NSEvent, isPressed: Bool) -> Bool {
     guard !showsLibrary else { return false }
     let code = Int(event.keyCode)
-    guard let action = options.action(code) else { return false }
+    guard let action = options.keyboard.action(code) else { return false }
     if action == 14 {
       if isPressed && !event.isARepeat { togglePause() }
     } else if isPressed {
@@ -417,12 +420,14 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
 
   func applySettings() {
     held.removeAll()
-    interval = 1 / (nativeFPS * options.speed)
+    var effective = options
+    if fastForward { effective.speed = 2 }
+    interval = 1 / (nativeFPS * effective.speed)
     lastStats = ProcessInfo.processInfo.systemUptime
     counted = 0
     if !options.counter { stats.isHidden = true }
     renderer.configure(options)
-    audioOutput.configure(options)
+    audioOutput.configure(effective)
   }
 
   func togglePause() {
@@ -432,6 +437,28 @@ final class Retro7800ViewController: NSViewController, RuntimeInputResponder {
       "Retro7800 - \(currentURL.deletingPathExtension().lastPathComponent)"
       + (paused ? " [Paused]" : "")
     notify(paused ? "Paused" : "Resumed")
+  }
+
+  func toggleFastForward() {
+    guard isPlaying else { return }
+    fastForward.toggle()
+    applySettings()
+    notify(fastForward ? "Fast forward (2×)" : "Restored playback speed")
+  }
+
+  func saveScreenshot() {
+    guard let url = currentURL, let frame = renderer.displayedFrame else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [.png]
+    panel.nameFieldStringValue =
+      "\(url.deletingPathExtension().lastPathComponent)-\(frame.frameNumber).png"
+    guard panel.runModal() == .OK, let destination = panel.url else { return }
+    do {
+      try frame.png().write(to: destination, options: .atomic)
+      notify("Screenshot saved")
+    } catch {
+      notify(error.localizedDescription)
+    }
   }
 
   func resetConsole() {

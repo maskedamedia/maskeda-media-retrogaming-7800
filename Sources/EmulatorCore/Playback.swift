@@ -76,6 +76,7 @@ public enum Playback {
     }
   }
 
+  public private(set) static var notice: CartridgeNotice?
   public private(set) static var gameID = ""
   private static var signature = Data()
 
@@ -92,6 +93,7 @@ public enum Playback {
     else {
       throw Failure.invalidImage
     }
+    notice = CartridgeNotice.identify(image)
     gameID = SHA256.hash(data: image).map { String(format: "%02x", $0) }.joined()
     signature = Data("R7800-v1-\(gameID)-\(region)-".utf8)
     number = 0
@@ -99,6 +101,7 @@ public enum Playback {
 
   public static func close() {
     player_close()
+    notice = nil
     gameID = ""
     signature = Data()
   }

@@ -211,6 +211,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     }
     command("Pause", "p", 1)
     command("Reset", "r", 2)
+    command("Save Screenshot…", "k", 8)
+    command("Fast Forward", "d", 9)
     gameMenu.addItem(.separator())
     command("Quick Save", "s", 3)
     command("Quick Load", "l", 4)
@@ -280,13 +282,15 @@ extension ApplicationDelegate: NSMenuDelegate, NSMenuItemValidation, NSWindowDel
     case 4: game?.loadState()
     case 5: game?.loadState(automatic: true)
     case 6: Preferences.shared.options.mute.toggle()
+    case 8: game?.saveScreenshot()
+    case 9: game?.toggleFastForward()
     case 7: windowController?.window?.toggleFullScreen(nil)
     default: break
     }
   }
 
   func validateMenuItem(_ item: NSMenuItem) -> Bool {
-    if item.action == #selector(runCommand(_:)), item.tag < 6 {
+    if item.action == #selector(runCommand(_:)), ![6, 7].contains(item.tag) {
       guard let game, game.isPlaying else { return false }
       if item.tag == 4 || item.tag == 5 { return game.hasSave(automatic: item.tag == 5) }
     }
@@ -320,6 +324,7 @@ extension ApplicationDelegate: NSMenuDelegate, NSMenuItemValidation, NSWindowDel
       }
     } else if menu === gameMenu {
       menu.item(withTag: 1)?.title = game?.isPaused == true ? "Resume" : "Pause"
+      menu.item(withTag: 9)?.state = game?.fastForward == true ? .on : .off
       menu.item(withTag: 6)?.state = prefs.options.mute ? .on : .off
       menu.item(withTag: 7)?.title =
         windowController?.window?.styleMask.contains(.fullScreen) == true

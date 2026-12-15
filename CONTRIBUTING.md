@@ -6,7 +6,7 @@ Use an Apple Silicon Mac with Xcode and Swift 6.2 or later. The player
 builds with SwiftPM. Quality checks also need the following tools on PATH.
 
 - Python 3.11 or later, Ruby, Bash, Git and Make
-- SwiftLint, Ruff, ShellCheck, and Gitleaks 8
+- SwiftLint, Ruff, ShellCheck, actionlint and Gitleaks 8
 - Node.js 24 and npm for the pinned Markdown tools
 
 Run these commands in the repository root.
@@ -39,6 +39,11 @@ ruff format scripts/check-library.py
 ```
 
 ## Review and Release
+
+Group features into planned releases. A fix can ship separately when
+users need it sooner. Routine commits and test builds stay unversioned
+on GitHub Releases. Each published release needs a public changelog
+entry, matching source and verified downloads.
 
 Record the test commands, results and any hardware you could not verify.
 Keep local builds in `dist/`.

@@ -14,7 +14,10 @@ final class MetalFrameRenderer {
     return frameView
   }
 
+  private(set) var displayedFrame: VideoFrame?
+
   func display(frame: VideoFrame) {
+    displayedFrame = frame
     frameView.display(frame: frame)
   }
 
@@ -87,7 +90,7 @@ private final class FrameBitmapView: NSView {
   }
 
   func display(frame: VideoFrame) {
-    guard let image = makeImage(from: frame) else {
+    guard let image = frame.image() else {
       return
     }
 
@@ -102,26 +105,6 @@ private final class FrameBitmapView: NSView {
     CATransaction.commit()
   }
 
-  private func makeImage(from frame: VideoFrame) -> CGImage? {
-    let byteCount = frame.pixels.count
-    guard let provider = CGDataProvider(data: NSData(bytes: frame.pixels, length: byteCount)) else {
-      return nil
-    }
-
-    return CGImage(
-      width: frame.width,
-      height: frame.height,
-      bitsPerComponent: 8,
-      bitsPerPixel: 32,
-      bytesPerRow: frame.width * 4,
-      space: CGColorSpaceCreateDeviceRGB(),
-      bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
-      provider: provider,
-      decode: nil,
-      shouldInterpolate: false,
-      intent: .defaultIntent
-    )
-  }
 }
 
 private final class ScreenMask: NSView {

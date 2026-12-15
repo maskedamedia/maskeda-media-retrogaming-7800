@@ -1,5 +1,20 @@
 # Changelog
 
+## Retro7800 20261214194044 (Public Preview)
+
+[Release downloads](https://github.com/maskedamedia/maskeda-media-retrogaming-7800/releases/tag/20261214194044)
+
+- Space now fires Player 1's first button by default, just like Z.
+  Return, keypad Enter and Command-R still send console Reset.
+  Existing custom key assignments take priority.
+- Controller settings now explain the Space shortcut and reset behavior.
+- Added PNG screenshots with Command-K and temporary 2× playback with
+  Command-D. Both commands are in the Game menu.
+- Added specific guidance for five known blank-screen images and a
+  status column to the cartridge report.
+- Added release checks for the DMG, ZIP and corresponding source, plus
+  public CI, reporting templates and a compatibility guide.
+
 ## Retro7800 20261213220804 (Public Preview)
 
 Retro7800 plays Atari 7800 cartridge images on Apple Silicon Macs running

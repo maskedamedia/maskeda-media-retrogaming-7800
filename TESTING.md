@@ -82,3 +82,25 @@ unzip -tq dist/Retro7800.zip
 
 An ad hoc signature check verifies local integrity. Public distribution
 needs a separate signing and release review.
+
+The package script runs the built executable with `--check-window`.
+This requires a macOS graphical session. It checks the library layout
+at the minimum and default window sizes without opening a game.
+
+## Gameplay Regression Checks
+
+- With default controls, press Space during play. It should act like Z,
+  including when both keys are held and one is released. Verify X fires
+  the second button. Test Return, keypad Enter and Command-R separately.
+- Assign Space to Player 2 in Controllers, relaunch and verify it only
+  affects that player. Restore the previous bindings after testing.
+
+- While paused, press Command-K and save a PNG. Confirm it matches the
+  displayed game frame without the pause message or CRT overlay.
+  Cancel a second save and confirm the first file stays unchanged.
+- Choose half speed, toggle Command-D twice and verify the speed returns
+  to half. Start a second game and check that fast forward is off.
+- For each known blank image, wait 360 frames and check the message
+  against [Compatibility](COMPATIBILITY.md). The CSV status column
+  distinguishes moving, static, alteredPrototype, diagnostic, debugger
+  and error results. Static results still produce a nonzero exit.

@@ -110,3 +110,25 @@ import Testing
   #expect(total > 0)
   print("Cartridge save round trips: \(total)")
 }
+
+@Test func screenshotEncodingAndBounds() throws {
+  let frame = VideoFrame(width: 1, height: 1, pixels: [255, 0, 0, 255], frameNumber: 42)
+  #expect(try frame.png().starts(with: [137, 80, 78, 71, 13, 10, 26, 10]))
+  for width in [0, 2, Int.max] {
+    let invalid = VideoFrame(width: width, height: 1, pixels: frame.pixels, frameNumber: 1)
+    #expect(invalid.image() == nil)
+  }
+}
+
+@Test func cartridgeWarningsArePayloadSpecific() {
+  #expect(CartridgeNotice.identify(Data(count: 16512)) == nil)
+  #expect(
+    CartridgeNotice.match("179e9afea35eec782e254723881962f0c88b116ec0236c0e34525272c24d7c91")
+      == .alteredPrototype)
+  #expect(
+    CartridgeNotice.match("248faac52d828b3542b74ff478e87afc6748949ad0f294fe75e6be94966a7558")
+      == .diagnostic)
+  #expect(
+    CartridgeNotice.match("dac2d8848b4776f2f660107ef1d52a6b6816dbd827277c4405785094ac405574")
+      == .debugger)
+}

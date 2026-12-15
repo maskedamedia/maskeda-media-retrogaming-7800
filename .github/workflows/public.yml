@@ -1,0 +1,48 @@
+name: Public macOS checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["[0-9]*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check release tag against the changelog
+        if: github.ref_type == 'tag'
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^[0-9]{14}$ ]]
+          [[ "$(sed -n '3p' CHANGELOG.md)" == "## Retro7800 $GITHUB_REF_NAME (Public Preview)" ]]
+      - name: Select Xcode with Swift 6.2 or later
+        shell: bash
+        run: |
+          set -euo pipefail
+          for developer in /Applications/Xcode*.app/Contents/Developer; do
+            if DEVELOPER_DIR="$developer" xcrun swift --version |
+              grep -Eq 'Swift version (6\.([2-9]|[1-9][0-9]+)|[789]\.)'; then
+              echo "DEVELOPER_DIR=$developer" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          exit 1
+      - name: Check native code and run synthetic tests
+        run: |
+          bash scripts/check-c.sh
+          swift build -Xswiftc -warnings-as-errors
+          swift test -Xswiftc -warnings-as-errors
+      - name: Verify packaged app
+        run: |
+          make package
+          codesign --verify --deep --strict dist/Retro7800.app
+          unzip -tq dist/Retro7800.zip

@@ -18,9 +18,15 @@ def check(path):
             check=True,
         )
         values = dict(pair.split("=") for pair in run.stdout.split())
-        return path.name, values["fps"], values["changes"], values["audioFrames"]
+        return (
+            path.name,
+            values["fps"],
+            values["changes"],
+            values["audioFrames"],
+            values["status"],
+        )
     except (subprocess.SubprocessError, KeyError, ValueError) as error:
-        return path.name, "error", str(error), ""
+        return path.name, "error", str(error), "", "error"
 
 
 if __name__ == "__main__":
@@ -37,7 +43,7 @@ if __name__ == "__main__":
     if not paths:
         sys.exit("No .a78 files found")
     writer = csv.writer(sys.stdout)
-    writer.writerow(["file", "fps", "changed_frames", "nonzero_audio_frames"])
+    writer.writerow(["file", "fps", "changed_frames", "nonzero_audio_frames", "status"])
     failed = False
     with ThreadPoolExecutor(max_workers=4) as pool:
         for result in pool.map(check, paths):

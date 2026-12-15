@@ -7,20 +7,27 @@ Swift core remains available for tracing and hardware experiments.
 Retro7800 is independent of Atari. Use only cartridges and firmware you
 have permission to use.
 
-## Download for Mac
+## Quick Start
 
-[Download Retro7800 for Apple Silicon][dmg] or browse [all releases][all].
-Open the DMG, drag Retro7800 into Applications and eject the disk image.
-The ZIP also contains the compiled app. You can play without Xcode.
+[Download the latest public build][release] for Apple Silicon.
+Read the [changelog](CHANGELOG.md) for changes in each release.
+Open the DMG, drag Retro7800 into Applications and eject the image.
+The preview is ad hoc signed and has not been notarized. Check the
+download against SHA256SUMS.txt. If you trust the download, see
+[Apple's first-launch guidance](https://support.apple.com/en-us/102445).
+Never override a malware warning.
 
-This preview is ad hoc signed and has not been notarized. If macOS blocks
-the first launch, verify the download against `SHA256SUMS.txt`. Only if
-you trust the app, see [Apple's guidance][apple] on **System Settings >
-Privacy & Security > Open Anyway**. Never override a malware warning.
+[release]: https://github.com/maskedamedia/maskeda-media-retrogaming-7800/releases
 
-[dmg]: https://github.com/maskedamedia/maskeda-media-retrogaming-7800/releases/download/20261213220804/Retro7800-macOS-arm64.dmg
-[all]: https://github.com/maskedamedia/maskeda-media-retrogaming-7800/releases
-[apple]: https://support.apple.com/en-us/102445
+To run this source tree, install Xcode with Swift 6.2 or
+later, open Terminal in the extracted folder and run the following.
+
+```bash
+swift run -c release Retro7800
+```
+
+The first launch compiles the emulator. No game files are needed to
+open the library. To build a standalone app, see [Build and Run](#build-and-run).
 
 ## Play a Game
 
@@ -32,13 +39,18 @@ and double-click a row, or select it and click **Play**.
 | Action | Keyboard | Extended Gamepad |
 | --- | --- | --- |
 | Move | Arrows or WASD | D-pad or left stick |
-| Fire 1 and 2 | Z and X | A and B |
-| Reset or start | Return or Space | Menu |
+| Fire 1 | Z or Space | A |
+| Fire 2 | X | B |
+| Reset or start | Return or keypad Enter | Menu |
 | Select | Tab | Options |
 | Pause or resume | P | |
 | Return to library | Esc | |
 
-Some games start with Fire. Switching away pauses emulation.
+Some games start with Fire. Reset can restart a game in progress.
+Space follows the default Player 1 Fire 1 binding. Assigning Space
+explicitly takes priority. Changing Fire 1 from Z disables the extra
+Space shortcut. Check Settings > Controllers for your saved bindings.
+Switching away pauses emulation.
 The player supports two joysticks. Light guns and other special controllers
 are unimplemented. Prefer an extracted `.a78` image with a header.
 Raw `.bin` and `.rom` images use size and database hints. If the screen
@@ -54,6 +66,8 @@ game at startup and clear the history under File > Open Recent.
 
 | Shortcut | Action |
 | --- | --- |
+| Command-K | Save the displayed frame as a PNG without overlays |
+| Command-D | Toggle temporary 2× speed and restore the configured speed |
 | Command-P | Pause or resume |
 | Command-R | Press the console reset switch |
 | Command-S | Overwrite the current quick save slot |
@@ -123,8 +137,10 @@ and [Third-party software](THIRD_PARTY.md) for component licenses.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md)
 - [CHANGELOG.md](CHANGELOG.md)
+- [COMPATIBILITY.md](COMPATIBILITY.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [DISTRIBUTION.md](DISTRIBUTION.md)
+- [ROADMAP.md](ROADMAP.md)
 - [SECURITY.md](SECURITY.md)
 - [TESTING.md](TESTING.md)
 - [THIRD_PARTY.md](THIRD_PARTY.md)

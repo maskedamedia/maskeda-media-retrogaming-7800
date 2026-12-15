@@ -5,13 +5,19 @@ project. The name Atari 7800 identifies the hardware it emulates.
 The project license grants no rights to third-party brands, games,
 firmware, box art or manuals.
 
-## Downloads
+## Release Policy
 
-The DMG and application ZIP each include the compiled app, matching
-source and license files. A separate ZIP contains just the source.
-Use `shasum -a 256` on your download and compare the result with the
-corresponding line in SHA256SUMS.txt. See [installation](README.md)
-for first-launch instructions.
+Group features into planned releases. A fix can ship separately when
+users need it sooner. Routine commits and test builds stay unversioned
+on GitHub Releases. Each published release needs a public changelog
+entry, matching source and verified downloads.
+
+## Release Downloads
+
+Choose the DMG or app ZIP for a compiled build. Both include source
+and notices. The standalone source ZIP is for developers. See the
+[quick start](README.md) for installation. No games or firmware ship
+with the app.
 
 ## What Goes in the Local App ZIP
 

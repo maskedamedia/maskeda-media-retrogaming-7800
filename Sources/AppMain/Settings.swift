@@ -1,3 +1,4 @@
+import EmulatorCore
 import GameController
 import SwiftUI
 
@@ -8,7 +9,8 @@ struct Options: Codable, Equatable {
   var region = -1, speed = 1.0, leftB = false, rightB = false, bios = ""
   var autoSave = false, resume = false, slot = 1
   var counter = false, debug = false, deadZone = 0.35, swapPads = false
-  var keys = [126, 125, 123, 124, 6, 7, 34, 40, 38, 37, 45, 46, 36, 48, 35]
+  var keys = KeyboardMapping.defaults
+  var keyboard: KeyboardMapping { KeyboardMapping(keys: keys) }
   static let actions = [
     "Up", "Down", "Left", "Right", "Fire 1", "Fire 2", "Reset", "Select", "Pause",
   ]
@@ -22,12 +24,7 @@ struct Options: Codable, Equatable {
     (18, "1"), (19, "2"), (20, "3"), (21, "4"), (23, "5"), (22, "6"), (26, "7"), (28, "8"),
     (25, "9"), (29, "0"),
   ]
-  func action(_ code: Int) -> Int? {
-    if let index = keys.firstIndex(of: code) { return index }
-    let aliases = [13: 0, 1: 1, 0: 2, 2: 3, 49: 12, 76: 12]
-    guard let i = aliases[code], keys[i] == Options().keys[i] else { return nil }
-    return i
-  }
+
 }
 
 @MainActor
@@ -237,6 +234,13 @@ struct PreferencesView: View {
           ) {
             ForEach(Options.choices, id: \.0) { item in Text(item.1).tag(item.0) }
           }
+        }
+        if player == 0 && o.keyboard.action(49) == 4 && o.keys[4] != 49 {
+          Text("Space also fires Player 1's first button.").font(.caption)
+        }
+        if player == 2 {
+          Text("Reset starts some games and restarts others. Command-R always sends Reset.").font(
+            .caption)
         }
         Text("Choosing a key already in use swaps the two bindings. Esc always opens the library.")
           .font(.caption)

@@ -42,7 +42,7 @@ while IFS= read -r -d '' file; do
 done < "$work/list"
 shellcheck "${shells[@]}"
 ruby -ryaml -e 'ARGV.each { |p| YAML.safe_load(File.read(p)) }' "${yaml[@]}"
-if [[ -d .github/workflows ]]; then actionlint; fi
+if [[ -d .github/workflows ]]; then actionlint .github/workflows/*.yml; fi
 make -n build build-release run package qa clean >/dev/null
 node_modules/.bin/markdownlint-cli2 "${docs[@]}"
 ruff format --check --no-cache scripts
